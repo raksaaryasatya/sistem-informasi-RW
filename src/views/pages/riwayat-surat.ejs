@@ -1,0 +1,282 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Riwayat Pengajuan Surat</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+<!--                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>-->
+<!--                                </li>-->
+                                <li class="breadcrumb-item active">Riwayat Surat
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-header-right text-md-end col-md-3 col-12 d-md-block d-none">
+                <div class="mb-1 breadcrumb-right">
+                    <a href="/pengajuan-surat" class="btn btn-primary btn-round btn-sm">
+                        <i data-feather="plus"></i> Ajukan Surat Baru
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="multilingual-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Daftar Pengajuan Surat</h4>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="dt-multilingual table" id="surat-table">
+                                    <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Jenis Surat</th>
+                                        <th>Tanggal Pengajuan</th>
+                                        <th>Status</th>
+                                        <th>Tanggal Verifikasi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    let table; // Declare table variable in global scope
+
+    $(document).ready(function () {
+        table = $('#surat-table').DataTable({
+            ajax: {
+                url: '/api/v1/my-pengajuan',
+                dataSrc: "data",
+            },
+            columns: [
+                {
+                    data: null,
+                    title: 'No',
+                    render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+                },
+                {
+                    data: 'jenis_surat.nama_surat',
+                    title: 'Jenis Surat'
+                },
+                {
+                    data: 'tanggal_pengajuan',
+                    title: 'Tanggal Pengajuan',
+                    render: (data) => new Date(data).toLocaleDateString('id-ID')
+                },
+                {
+                    data: 'status',
+                    title: 'Status',
+                    render: (data) => {
+                        const statusMap = {
+                            'MENUNGGU': '<span class="badge bg-warning">Menunggu Verifikasi</span>',
+                            'DISETUJUI': '<span class="badge bg-success">Disetujui</span>',
+                            'DITOLAK': '<span class="badge bg-danger">Ditolak</span>'
+                        };
+                        return statusMap[data] || data;
+                    }
+                },
+                {
+                    data: 'tanggal_verifikasi',
+                    title: 'Tanggal Verifikasi',
+                    render: (data) => data ? new Date(data).toLocaleDateString('id-ID') : '-'
+                },
+                {
+                    data: null,
+                    title: 'Aksi',
+                    orderable: false,
+                    render: (data, type, row, meta) => {
+                        let actions = '';
+
+                        // Show download button if approved
+                        if (row.status === 'DISETUJUI' && row.surat_terbit) {
+                            actions += `
+                                <button class="btn btn-sm btn-outline-success me-1 download-btn"
+                                        data-id="${row.id}" data-file="${row.surat_terbit.file_surat}">
+                                    <i data-feather="download"></i>
+                                </button>
+                            `;
+                        }
+
+                        // Show details button
+                        actions += `
+                            <button class="btn btn-sm btn-outline-info details-btn"
+                                    data-id="${row.id}" data-bs-toggle="modal" data-bs-target="#detailModal">
+                                <i data-feather="eye"></i>
+                            </button>
+                        `;
+
+                        return actions;
+                    }
+                }
+            ],
+            dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            drawCallback: function(settings) {
+                if (feather) {
+                    feather.replace({
+                        width: 14,
+                        height: 14
+                    });
+                }
+            },
+            pageLength: 10,
+            responsive: true,
+            retrieve: true,
+            order: [[2, 'desc']] // Order by submission date descending
+        });
+
+        // Handle download button click
+        $(document).on('click', '.download-btn', function() {
+            const pengajuanId = $(this).data('id');
+            const fileName = $(this).data('file');
+
+            // Create download link
+            const downloadUrl = `/api/v1/download-surat/${pengajuanId}`;
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = fileName || 'surat.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Handle details button click
+        $(document).on('click', '.details-btn', function() {
+            const pengajuanId = $(this).data('id');
+
+            // Find the row data
+            const rowData = table.rows().data().toArray().find(row => row.id == pengajuanId);
+
+            if (rowData) {
+                // Populate modal with details
+                $('#modal-jenis-surat').text(rowData.jenis_surat.nama_surat);
+                $('#modal-deskripsi').text(rowData.jenis_surat.deskripsi || '-');
+                $('#modal-tanggal-pengajuan').text(new Date(rowData.tanggal_pengajuan).toLocaleDateString('id-ID'));
+                $('#modal-status').html(getStatusBadge(rowData.status));
+                $('#modal-keterangan').text(rowData.keterangan || '-');
+
+                if (rowData.tanggal_verifikasi) {
+                    $('#modal-tanggal-verifikasi').text(new Date(rowData.tanggal_verifikasi).toLocaleDateString('id-ID'));
+                    $('#modal-verifikator').text(rowData.verifikator ? rowData.verifikator.full_name : '-');
+                    $('#modal-catatan-verifikasi').text(rowData.catatan_verifikasi || '-');
+                } else {
+                    $('#modal-tanggal-verifikasi').text('-');
+                    $('#modal-verifikator').text('-');
+                    $('#modal-catatan-verifikasi').text('-');
+                }
+
+                if (rowData.surat_terbit) {
+                    $('#modal-nomor-surat').text(rowData.surat_terbit.nomor_surat);
+                    $('#modal-tanggal-terbit').text(new Date(rowData.surat_terbit.tanggal_terbit).toLocaleDateString('id-ID'));
+                    $('#modal-ditandatangani-oleh').text(rowData.surat_terbit.ditandatangani_oleh);
+                } else {
+                    $('#modal-nomor-surat').text('-');
+                    $('#modal-tanggal-terbit').text('-');
+                    $('#modal-ditandatangani-oleh').text('-');
+                }
+            }
+        });
+
+        function getStatusBadge(status) {
+            const statusMap = {
+                'MENUNGGU': '<span class="badge bg-warning">Menunggu Verifikasi</span>',
+                'DISETUJUI': '<span class="badge bg-success">Disetujui</span>',
+                'DITOLAK': '<span class="badge bg-danger">Ditolak</span>'
+            };
+            return statusMap[status] || status;
+        }
+    });
+</script>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalLabel">Detail Pengajuan Surat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Informasi Surat</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Jenis Surat:</strong></td>
+                                <td id="modal-jenis-surat">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Deskripsi:</strong></td>
+                                <td id="modal-deskripsi">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tanggal Pengajuan:</strong></td>
+                                <td id="modal-tanggal-pengajuan">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td id="modal-status">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Keterangan:</strong></td>
+                                <td id="modal-keterangan">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Informasi Verifikasi</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Tanggal Verifikasi:</strong></td>
+                                <td id="modal-tanggal-verifikasi">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Verifikator:</strong></td>
+                                <td id="modal-verifikator">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Catatan:</strong></td>
+                                <td id="modal-catatan-verifikasi">-</td>
+                            </tr>
+                        </table>
+
+                        <h6 class="mt-3">Informasi Surat Terbit</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Nomor Surat:</strong></td>
+                                <td id="modal-nomor-surat">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tanggal Terbit:</strong></td>
+                                <td id="modal-tanggal-terbit">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ditandatangani Oleh:</strong></td>
+                                <td id="modal-ditandatangani-oleh">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>

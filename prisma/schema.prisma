@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  username      String    @unique
+  password      String
+  email         String?   @unique
+  full_name     String?
+  phone_number  String?
+  role          Role @default(WARGA)
+  status        String    @default("active")
+  pengajuan_surat   PengajuanSurat[] @relation("PengajuSurat")
+  verifikasi_surat  PengajuanSurat[] @relation("VerifikatorSurat")
+  created_at    DateTime  @default(now())
+  updated_at    DateTime?  @updatedAt
+
+  @@map("users")
+}
+
+model Warga {
+  id              Int       @id @default(autoincrement())
+  nik             String    @unique @db.VarChar(20)
+  nama            String    @db.VarChar(100)
+  tempat_lahir    String    @db.VarChar(100)
+  tanggal_lahir   DateTime
+  jenis_kelamin   JenisKelamin
+  agama           String?   @db.VarChar(50)
+  pendidikan      String?   @db.VarChar(50)
+  pekerjaan       String?   @db.VarChar(100)
+  status_kawin    StatusKawin
+  kewarganegaraan String?   @default("WNI")
+  alamat          String?   @db.Text
+  no_hp           String?   @db.VarChar(20)
+  status_warga    StatusWarga @default(AKTIF)
+  tanggal_masuk   DateTime? @default(now())
+  tanggal_keluar  DateTime?
+  keterangan       String?  @db.Text
+  kartuKeluarga   KartuKeluarga? @relation(fields: [kkId], references: [id])
+  kkId            Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  createdBy       String?   @db.VarChar(50)
+  updatedBy       String?   @db.VarChar(50)
+}
+
+model KartuKeluarga {
+  id              Int       @id @default(autoincrement())
+  no_kk           String    @unique @db.VarChar(20)
+  kepalaKeluarga  String    @db.VarChar(100)
+  alamat          String?   @db.Text
+  rtId            Int?
+  warga           Warga[]
+}
+
+model JenisSurat {
+  id             Int       @id @default(autoincrement())
+  nama_surat     String
+  deskripsi      String?
+  template_file  String?
+  created_at     DateTime  @default(now())
+  pengajuan_surat PengajuanSurat[]
+}
+
+model PengajuanSurat {
+  id                 Int       @id @default(autoincrement())
+  user_id            Int
+  jenis_surat_id     Int
+  tanggal_pengajuan  DateTime  @default(now())
+  lampiran           String?
+  keterangan         String?
+  status             Status    @default(MENUNGGU)
+  tanggal_verifikasi DateTime?
+  verifikator_id     Int?
+  catatan_verifikasi String?
+  pengaju      User       @relation("PengajuSurat", fields: [user_id], references: [id])
+  verifikator  User?      @relation("VerifikatorSurat", fields: [verifikator_id], references: [id])
+  jenis_surat  JenisSurat @relation(fields: [jenis_surat_id], references: [id])
+  surat_terbit SuratTerbit?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model SuratTerbit {
+  id               Int       @id @default(autoincrement())
+  pengajuan_id     Int       @unique
+  nomor_surat      String
+  tanggal_terbit   DateTime  @default(now())
+  file_surat       String?
+  ditandatangani_oleh String
+  jabatan          String?
+  created_at       DateTime  @default(now())
+  pengajuan PengajuanSurat @relation(fields: [pengajuan_id], references: [id])
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum StatusKawin {
+  BELUM_KAWIN
+  KAWIN
+}
+
+enum StatusWarga {
+  AKTIF
+  PINDAH
+  MENINGGAL
+}
+
+enum Status {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+enum Role {
+  ADMIN
+  RW
+  RT
+  WARGA
+}

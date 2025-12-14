@@ -1,0 +1,357 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Kartu Keluarga</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item active">Kartu Keluarga
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="multilingual-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Daftar Karta Keluarga</h4>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editUser">Tambah</button>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="dt-multilingual table" id="data-kk">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>No. Kartu Keluarga</th>
+                                            <th>Kepala Keluarga</th>
+                                            <th>Alamat</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editUser" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-edit-user">
+        <div class="modal-content">
+            <div class="modal-header bg-transparent">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pb-5 px-sm-5 pt-50">
+                <div class="mb-2">
+                <div class="mb-2">
+                    <h1 class="mb-1">Tambah Data Kartu Keluarga</h1>
+                    <p>Silakan lengkapi formulir di bawah ini untuk menambahkan data kartu keluarga baru. Pastikan nomor KK dan data
+                        kepala keluarga diisi dengan benar sesuai dokumen resmi.</p>
+                </div>
+                </div>
+                <form id="add-kk" class="row gy-1 pt-75" onsubmit="return false">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="modalEditUserFirstName">No. Kartu Keluarga</label>
+                        <input type="text" id="no_kk" name="no_kk"
+                            class="form-control" placeholder="1921010611010003"
+                            data-msg="Please enter your first name" />
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="modalEditUserLastName">Nama Kepala Keluarga</label>
+                        <input type="text" id="kepalaKeluarga" name="kepalaKeluarga" class="form-control"
+                            placeholder="Agus Wijaya Andrea" data-msg="Please enter your last name" />
+                    </div>
+                    <div class="col-12">
+                        <label class="d-block form-label" for="validationBioBootstrap">Alamat</label>
+                        <textarea class="form-control" id="alamat" name="alamat" rows="3"></textarea>
+                    </div>
+                    <div class="col-12 text-center mt-2 pt-50">
+                        <button type="submit" class="btn btn-primary me-1">Submit</button>
+                        <button type="reset" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                            aria-label="Close">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editKKModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-edit-user">
+        <div class="modal-content">
+            <div class="modal-header bg-transparent">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pb-5 px-sm-5 pt-50">
+                <div class="mb-2">
+                <div class="mb-2">
+                    <h1 class="mb-1">Edit Data Kartu Keluarga</h1>
+                    <p>Silakan lengkapi formulir di bawah ini untuk memperbarui data kartu keluarga. Pastikan nomor KK dan data
+                        kepala keluarga diisi dengan benar sesuai dokumen resmi.</p>
+                </div>
+                </div>
+                <form id="edit-kk" class="row gy-1 pt-75" onsubmit="return false">
+                    <input type="hidden" id="edit_kk_id" name="kk_id" />
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="edit_no_kk">No. Kartu Keluarga</label>
+                        <input type="text" id="edit_no_kk" name="no_kk"
+                            class="form-control" placeholder="1921010611010003"
+                            data-msg="Please enter your first name" />
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="edit_kepalaKeluarga">Nama Kepala Keluarga</label>
+                        <input type="text" id="edit_kepalaKeluarga" name="kepalaKeluarga" class="form-control"
+                            placeholder="Agus Wijaya Andrea" data-msg="Please enter your last name" />
+                    </div>
+                    <div class="col-12">
+                        <label class="d-block form-label" for="edit_alamat">Alamat</label>
+                        <textarea class="form-control" id="edit_alamat" name="alamat" rows="3"></textarea>
+                    </div>
+                    <div class="col-12 text-center mt-2 pt-50">
+                        <button type="submit" class="btn btn-primary me-1">Update</button>
+                        <button type="reset" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                            aria-label="Close">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let table; // Declare table variable in global scope
+
+    $(document).ready(function () {
+        table = $('#data-kk').DataTable({
+            ajax: {
+                url: '/api/v1/kartu-keluarga',
+                dataSrc: "data",
+            },
+            columns: [
+                {
+                    data: null,
+                    title: 'No',
+                    render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+                },
+                { data: 'no_kk', title: 'No. Kartu Keluarga' },
+                { data: 'kepalaKeluarga', title: 'Kepala Keluarga' },
+                {
+                    data: 'alamat',
+                    title: 'Alamat'
+                },
+                {
+                    data: null,
+                    title: 'Aksi',
+                    orderable: false,
+                    render: (data, type, row, meta) => `
+                        <button class="btn btn-sm btn-outline-primary me-1 edit-btn" data-id="${row.id}" data-bs-toggle="modal" data-bs-target="#editKKModal">
+                          <i data-feather="edit-2"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${row.id}">
+                          <i data-feather="trash-2"></i>
+                        </button>
+                    `
+                }
+            ],
+            dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            drawCallback: function (settings) {
+                if (feather) {
+                    feather.replace({
+                        width: 14,
+                        height: 14
+                    });
+                }
+            },
+            pageLength: 10,
+            responsive: true,
+            retrieve: true
+        });
+
+        // Initialize all event handlers within the same document ready block
+        initializeEventHandlers();
+    });
+
+    // Function to initialize all event handlers
+    function initializeEventHandlers() {
+        // Handle add form submission
+        $("#add-kk").on("submit", function (e) {
+            e.preventDefault();
+
+            const formData = {
+                no_kk: $("#no_kk").val(),
+                kepalaKeluarga: $("#kepalaKeluarga").val(),
+                alamat: $("#alamat").val(),
+            };
+
+            $.ajax({
+                url: "/api/v1/kartu-keluarga",
+                method: "POST",
+                data: JSON.stringify(formData),
+                contentType: 'application/json',
+                success: function (response) {
+                    toastr.success(
+                        response.message || "Data berhasil disimpan!",
+                        "Success!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                    $("#add-kk")[0].reset();
+                    table.ajax.reload(); // Reload table after successful add
+                },
+                error: function (xhr) {
+                    const res = xhr.responseJSON;
+                    toastr.error(
+                        res?.message || "Terjadi kesalahan saat menyimpan data.",
+                        "Error!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                },
+            });
+        });
+
+        // Handle edit button click
+        $(document).on('click', '.edit-btn', function() {
+            const kkId = $(this).data('id');
+
+            // Fetch current data
+            $.ajax({
+                url: `/api/v1/kartu-keluarga/${kkId}`,
+                method: "GET",
+                success: function (response) {
+                    const data = response.data;
+                    $('#edit_kk_id').val(data.id);
+                    $('#edit_no_kk').val(data.no_kk);
+                    $('#edit_kepalaKeluarga').val(data.kepalaKeluarga);
+                    $('#edit_alamat').val(data.alamat);
+                },
+                error: function (xhr) {
+                    const res = xhr.responseJSON;
+                    toastr.error(
+                        res?.message || "Gagal memuat data untuk diedit.",
+                        "Error!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                }
+            });
+        });
+
+        // Handle edit form submission
+        $("#edit-kk").on("submit", function (e) {
+            e.preventDefault();
+
+            const kkId = $("#edit_kk_id").val();
+            const formData = {
+                no_kk: $("#edit_no_kk").val(),
+                kepalaKeluarga: $("#edit_kepalaKeluarga").val(),
+                alamat: $("#edit_alamat").val(),
+            };
+
+            $.ajax({
+                url: `/api/v1/kartu-keluarga/${kkId}`,
+                method: "PUT",
+                data: JSON.stringify(formData),
+                contentType: 'application/json',
+                success: function (response) {
+                    toastr.success(
+                        response.message || "Data berhasil diperbarui!",
+                        "Success!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                    $("#edit-kk")[0].reset();
+                    $('#editKKModal').modal('hide');
+                    table.ajax.reload(); // Reload table after successful update
+                },
+                error: function (xhr) {
+                    const res = xhr.responseJSON;
+                    toastr.error(
+                        res?.error || "Terjadi kesalahan saat memperbarui data.",
+                        "Error!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                },
+            });
+        });
+
+        // Handle delete button click
+        $(document).on('click', '.delete-btn', function() {
+            const kkId = $(this).data('id');
+
+            // Show confirmation dialog using browser confirm
+            if (confirm('Apakah Anda yakin ingin menghapus data Kartu Keluarga ini? Data yang dihapus tidak dapat dikembalikan.')) {
+                // Proceed with deletion
+                $.ajax({
+                    url: `/api/v1/kartu-keluarga/${kkId}`,
+                    method: "DELETE",
+                    success: function (response) {
+                        toastr.success(
+                            response.message || "Data berhasil dihapus!",
+                            "Success!",
+                            {
+                                showMethod: "fadeIn",
+                                hideMethod: "fadeOut",
+                                timeOut: 2000,
+                                rtl: $('html').attr('data-textdirection') === 'rtl'
+                            }
+                        );
+                        table.ajax.reload();
+                    },
+                    error: function (xhr) {
+                        const res = xhr.responseJSON;
+                        toastr.error(
+                            res?.error || "Terjadi kesalahan saat menghapus data.",
+                            "Error!",
+                            {
+                                showMethod: "fadeIn",
+                                hideMethod: "fadeOut",
+                                timeOut: 2000,
+                                rtl: $('html').attr('data-textdirection') === 'rtl'
+                            }
+                        );
+                    }
+                });
+            }
+        });
+    }
+</script>

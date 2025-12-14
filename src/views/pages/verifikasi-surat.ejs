@@ -1,0 +1,230 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Verifikasi Pengajuan Surat</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item active">Verifikasi Surat
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="multilingual-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Daftar Pengajuan Menunggu Verifikasi</h4>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="dt-multilingual table" id="verifikasi-table">
+                                    <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Pemohon</th>
+                                        <th>Jenis Surat</th>
+                                        <th>Tanggal Pengajuan</th>
+                                        <th>Keterangan</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    let table; // Declare table variable in global scope
+
+    $(document).ready(function () {
+        table = $('#verifikasi-table').DataTable({
+            ajax: {
+                url: '/api/v1/verifikasi-pengajuan',
+                dataSrc: "data",
+            },
+            columns: [
+                {
+                    data: null,
+                    title: 'No',
+                    render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+                },
+                {
+                    data: 'pengaju.full_name',
+                    title: 'Pemohon'
+                },
+                {
+                    data: 'jenis_surat.nama_surat',
+                    title: 'Jenis Surat'
+                },
+                {
+                    data: 'tanggal_pengajuan',
+                    title: 'Tanggal Pengajuan',
+                    render: (data) => new Date(data).toLocaleDateString('id-ID')
+                },
+                {
+                    data: 'keterangan',
+                    title: 'Keterangan',
+                    render: (data) => data || '-'
+                },
+                {
+                    data: null,
+                    title: 'Aksi',
+                    orderable: false,
+                    render: (data, type, row, meta) => `
+                        <button class="btn btn-sm btn-outline-success me-1 approve-btn"
+                                data-id="${row.id}" data-bs-toggle="modal" data-bs-target="#verifikasiModal"
+                                data-action="approve">
+                            <i data-feather="check"></i> Setujui
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger reject-btn"
+                                data-id="${row.id}" data-bs-toggle="modal" data-bs-target="#verifikasiModal"
+                                data-action="reject">
+                            <i data-feather="x"></i> Tolak
+                        </button>
+                    `
+                }
+            ],
+            dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            drawCallback: function(settings) {
+                if (feather) {
+                    feather.replace({
+                        width: 14,
+                        height: 14
+                    });
+                }
+            },
+            pageLength: 10,
+            responsive: true,
+            retrieve: true,
+            order: [[3, 'asc']] // Order by submission date ascending
+        });
+
+        // Handle approve/reject button clicks
+        $(document).on('click', '.approve-btn, .reject-btn', function() {
+            const pengajuanId = $(this).data('id');
+            const action = $(this).data('action');
+
+            // Set modal data
+            $('#verifikasiModal').data('pengajuan-id', pengajuanId);
+            $('#verifikasiModal').data('action', action);
+
+            // Update modal title and content
+            if (action === 'approve') {
+                $('#verifikasiModalLabel').text('Setujui Pengajuan Surat');
+                $('#modal-action-text').text('menyetujui');
+                $('#modal-action-badge').removeClass('bg-danger').addClass('bg-success').text('Disetujui');
+            } else {
+                $('#verifikasiModalLabel').text('Tolak Pengajuan Surat');
+                $('#modal-action-text').text('menolak');
+                $('#modal-action-badge').removeClass('bg-success').addClass('bg-danger').text('Ditolak');
+            }
+
+            // Clear previous input
+            $('#catatan-verifikasi').val('');
+        });
+
+        // Handle modal form submission
+        $('#verifikasiForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const pengajuanId = $('#verifikasiModal').data('pengajuan-id');
+            const action = $('#verifikasiModal').data('action');
+            const catatanVerifikasi = $('#catatan-verifikasi').val();
+
+            // Show loading state
+            const submitBtn = $('#submitVerifikasi');
+            const originalText = submitBtn.text();
+            submitBtn.prop('disabled', true).text('Memproses...');
+
+            $.ajax({
+                url: `/api/v1/verifikasi/${pengajuanId}`,
+                method: "PUT",
+                data: JSON.stringify({
+                    action: action,
+                    catatan_verifikasi: catatanVerifikasi
+                }),
+                contentType: 'application/json',
+                success: function (response) {
+                    $('#verifikasiModal').modal('hide');
+
+                    toastr.success(
+                        response.message || "Verifikasi berhasil!",
+                        "Success!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+
+                    // Reload table
+                    table.ajax.reload();
+                },
+                error: function (xhr) {
+                    const res = xhr.responseJSON;
+                    toastr.error(
+                        res?.error || "Terjadi kesalahan saat verifikasi.",
+                        "Error!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                },
+                complete: function() {
+                    // Reset button state
+                    submitBtn.prop('disabled', false).text(originalText);
+                }
+            });
+        });
+    });
+</script>
+
+<!-- Verification Modal -->
+<div class="modal fade" id="verifikasiModal" tabindex="-1" aria-labelledby="verifikasiModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="verifikasiModalLabel">Verifikasi Pengajuan Surat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin <strong id="modal-action-text">memproses</strong> pengajuan surat ini?</p>
+                <p>Status akan diubah menjadi: <span id="modal-action-badge" class="badge bg-success">Disetujui</span></p>
+
+                <form id="verifikasiForm">
+                    <div class="mb-3">
+                        <label for="catatan-verifikasi" class="form-label">Catatan Verifikasi (Opsional)</label>
+                        <textarea class="form-control" id="catatan-verifikasi" name="catatan-verifikasi" rows="3"
+                                  placeholder="Tambahkan catatan jika diperlukan..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" form="verifikasiForm" class="btn btn-primary" id="submitVerifikasi">
+                    Konfirmasi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

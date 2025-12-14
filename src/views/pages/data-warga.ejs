@@ -1,0 +1,176 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header row">
+                <div class="content-header-left col-md-9 col-12 mb-2">
+                    <div class="row breadcrumbs-top">
+                        <div class="col-12">
+                            <h2 class="content-header-title float-start mb-0">Warga</h2>
+                            <div class="breadcrumb-wrapper">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>
+                                    </li>
+                                    <li class="breadcrumb-item active">Data Warga
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- <div class="content-header-right text-md-end col-md-3 col-12 d-md-block d-none">
+                <div class="mb-1 breadcrumb-right">
+                    <div class="dropdown">
+                        <button class="btn-icon btn btn-primary btn-round btn-sm dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i
+                                    data-feather="grid"></i></button>
+                        <div class="dropdown-menu dropdown-menu-end"><a class="dropdown-item" href="app-todo.html"><i
+                                        class="me-1" data-feather="check-square"></i><span
+                                        class="align-middle">Todo</span></a><a class="dropdown-item" href="app-chat.html"><i
+                                        class="me-1" data-feather="message-square"></i><span
+                                        class="align-middle">Chat</span></a><a class="dropdown-item"
+                                                                               href="app-email.html"><i class="me-1" data-feather="mail"></i><span
+                                        class="align-middle">Email</span></a><a class="dropdown-item"
+                                                                                href="app-calendar.html"><i class="me-1" data-feather="calendar"></i><span
+                                        class="align-middle">Calendar</span></a></div>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+        <div class="content-body">
+            <section id="multilingual-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Daftar Warga</h4>
+                                <a href="/add-warga" class="btn btn-primary">Tambah</a>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="dt-multilingual table" id="playstation-unit">
+                                    <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama</th>
+                                        <th>Tempat Lahir</th>
+                                        <th>Telepon</th>
+                                        <th>Pendidikan</th>
+                                        <th>Agama</th>
+                                        <th>Status Warga</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    let table; // Declare table variable in global scope
+
+    $(document).ready(function () {
+        table = $('#playstation-unit').DataTable({
+            ajax: {
+                url: '/api/v1/data-warga',
+                dataSrc: "data",
+            },
+            columns: [
+                {
+                    data: null,
+                    title: 'No',
+                    render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+                },
+                { data: 'nama', title: 'Nama' },
+                {
+                    data: 'tempat_lahir',
+                    title: 'Tempat Lahir'
+                },
+
+                { data: 'no_hp', title: 'Telepon' },
+                { data: 'pendidikan', title: 'Pendidikan' },
+                { data: 'agama', title: 'Agama' },
+                {
+                    data: 'status_warga',
+                    title: 'Status',
+                    render: (data) =>
+                        data === 'AKTIF'
+                            ? '<span class="badge bg-success">AKTIF</span>'
+                            : '<span class="badge bg-secondary">PINDAH</span>'
+                },
+                {
+                    data: null,
+                    title: 'Aksi',
+                    orderable: false,
+                    render: (data, type, row, meta) => `
+                        <a href="/edit-warga/${row.id}" class="btn btn-sm btn-outline-primary me-1">
+                          <i data-feather="edit-2"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${row.id}">
+                          <i data-feather="trash-2"></i>
+                        </button>
+                    `
+                }
+            ],
+            dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            drawCallback: function(settings) {
+                if (feather) {
+                    feather.replace({
+                        width: 14,
+                        height: 14
+                    });
+                }
+            },
+            pageLength: 10,
+            responsive: true,
+            retrieve: true
+        });
+
+        // Handle delete button click
+        $(document).on('click', '.delete-btn', function() {
+            const wargaId = $(this).data('id');
+
+            // Show confirmation dialog using browser confirm
+            if (confirm('Apakah Anda yakin ingin menghapus data Warga ini? Data yang dihapus tidak dapat dikembalikan.')) {
+                // Proceed with deletion
+                $.ajax({
+                    url: `/api/v1/data-warga/${wargaId}`,
+                    method: "DELETE",
+                    success: function (response) {
+                        toastr.success(
+                            response.message || "Data berhasil dihapus!",
+                            "Success!",
+                            {
+                                showMethod: "fadeIn",
+                                hideMethod: "fadeOut",
+                                timeOut: 2000,
+                                rtl: $('html').attr('data-textdirection') === 'rtl'
+                            }
+                        );
+                        table.ajax.reload(); // Reload table after successful delete
+                    },
+                    error: function (xhr) {
+                        const res = xhr.responseJSON;
+                        toastr.error(
+                            res?.error || "Terjadi kesalahan saat menghapus data.",
+                            "Error!",
+                            {
+                                showMethod: "fadeIn",
+                                hideMethod: "fadeOut",
+                                timeOut: 2000,
+                                rtl: $('html').attr('data-textdirection') === 'rtl'
+                            }
+                        );
+                    }
+                });
+            }
+        });
+    });
+</script>
+

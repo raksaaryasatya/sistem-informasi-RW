@@ -1,0 +1,255 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Pengajuan Surat</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+<!--                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>-->
+<!--                                </li>-->
+                                <li class="breadcrumb-item active">Pengajuan Surat
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="basic-input">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Form Pengajuan Surat</h4>
+                            </div>
+                            <div class="card-body">
+                                <form id="pengajuan-surat-form" class="form form-horizontal" onsubmit="return false">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-2 text-primary">Data Pemohon</h6>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="nik">NIK</label>
+                                                <input type="text" id="nik" name="nik" class="form-control"
+                                                       placeholder="3275011111110001" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="nama">Nama Lengkap</label>
+                                                <input type="text" id="nama" name="nama" class="form-control"
+                                                       placeholder="Ahmad Sulaiman" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="tempat_lahir">Tempat Lahir</label>
+                                                <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-control"
+                                                       placeholder="Bandung" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="tanggal_lahir">Tanggal Lahir</label>
+                                                <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="jenis_kelamin">Jenis Kelamin</label>
+                                                <input type="text" id="jenis_kelamin" name="jenis_kelamin" class="form-control" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="agama">Agama</label>
+                                                <input type="text" id="agama" name="agama" class="form-control" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="pekerjaan">Pekerjaan</label>
+                                                <input type="text" id="pekerjaan" name="pekerjaan" class="form-control" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="status_kawin">Status Kawin</label>
+                                                <input type="text" id="status_kawin" name="status_kawin" class="form-control" readonly />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="alamat">Alamat Lengkap</label>
+                                                <textarea id="alamat" name="alamat" class="form-control" rows="3" readonly></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <h6 class="mb-2 mt-2 text-primary">Pengajuan Surat</h6>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="jenis_surat_id">Jenis Surat <span class="text-danger">*</span></label>
+                                                <select id="jenis_surat_id" name="jenis_surat_id" class="form-select" required>
+                                                    <option value="">Pilih Jenis Surat</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="keterangan">Keterangan Tambahan</label>
+                                                <textarea id="keterangan" name="keterangan" class="form-control" rows="3"
+                                                          placeholder="Jelaskan keperluan pengajuan surat ini..."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 text-center mt-2">
+                                            <a href="/dashboard" class="btn btn-outline-secondary me-1">
+                                                Batal
+                                            </a>
+                                            <button type="submit" class="btn btn-primary">
+                                                Ajukan Surat
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+    // Load resident data for auto-fill
+    loadResidentData();
+
+    // Load letter types
+    loadLetterTypes();
+
+    // Handle form submission
+    $("#pengajuan-surat-form").on("submit", function (e) {
+        e.preventDefault();
+
+        const formData = {
+            jenis_surat_id: $("#jenis_surat_id").val(),
+            keterangan: $("#keterangan").val()
+        };
+
+        // Validate required fields
+        if (!formData.jenis_surat_id) {
+            toastr.error("Jenis surat wajib dipilih.", "Error!");
+            return;
+        }
+
+        $.ajax({
+            url: "/api/v1/pengajuan-surat",
+            method: "POST",
+            data: JSON.stringify(formData),
+            contentType: 'application/json',
+            success: function (response) {
+                toastr.success(
+                    response.message || "Pengajuan surat berhasil diajukan!",
+                    "Success!",
+                    {
+                        showMethod: "fadeIn",
+                        hideMethod: "fadeOut",
+                        timeOut: 2000,
+                        rtl: $('html').attr('data-textdirection') === 'rtl'
+                    }
+                );
+                // Redirect to letter history page after success
+                setTimeout(() => {
+                    window.location.href = '/riwayat-surat';
+                }, 1200);
+            },
+            error: function (xhr) {
+                const res = xhr.responseJSON;
+                toastr.error(
+                    res?.error || "Terjadi kesalahan saat mengajukan surat.",
+                    "Error!",
+                    {
+                        showMethod: "fadeIn",
+                        hideMethod: "fadeOut",
+                        timeOut: 2000,
+                        rtl: $('html').attr('data-textdirection') === 'rtl'
+                    }
+                );
+            },
+        });
+    });
+
+    function loadResidentData() {
+        $.ajax({
+            url: '/api/v1/resident-data',
+            method: 'GET',
+            success: function (response) {
+                const warga = response.data;
+
+                // Fill form with resident data
+                $("#nik").val(warga.nik);
+                $("#nama").val(warga.nama);
+                $("#tempat_lahir").val(warga.tempat_lahir);
+                $("#tanggal_lahir").val(warga.tanggal_lahir.split('T')[0]); // Format date
+                $("#jenis_kelamin").val(warga.jenis_kelamin === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan');
+                $("#agama").val(warga.agama);
+                $("#pekerjaan").val(warga.pekerjaan);
+                $("#status_kawin").val(formatStatusKawin(warga.status_kawin));
+                $("#alamat").val(warga.alamat);
+            },
+            error: function (xhr) {
+                console.error('Failed to load resident data');
+                toastr.error("Gagal memuat data warga. Pastikan Anda sudah login.", "Error!");
+            }
+        });
+    }
+
+    function loadLetterTypes() {
+        $.ajax({
+            url: '/api/v1/jenis-surat',
+            method: 'GET',
+            success: function (response) {
+                const jenisSuratSelect = $('#jenis_surat_id');
+                response.data.forEach(function(jenis) {
+                    jenisSuratSelect.append(`<option value="${jenis.id}">${jenis.nama_surat}</option>`);
+                });
+            },
+            error: function (xhr) {
+                console.error('Failed to load letter types');
+                toastr.error("Gagal memuat jenis surat.", "Error!");
+            }
+        });
+    }
+
+    function formatStatusKawin(status) {
+        const statusMap = {
+            'BELUM_KAWIN': 'Belum Kawin',
+            'KAWIN': 'Kawin',
+            'CERAI_HIDUP': 'Cerai Hidup',
+            'CERAI_MATI': 'Cerai Mati'
+        };
+        return statusMap[status] || status;
+    }
+});
+</script>

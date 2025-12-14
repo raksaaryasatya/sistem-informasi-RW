@@ -1,0 +1,178 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                        <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Manajemen Akun Warga</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item active">Manajemen Akun Warga
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="multilingual-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom">
+                                <h4 class="card-title">Daftar Akun Warga</h4>
+                                <p class="card-subtitle mb-0">Kelola status akun warga untuk mengontrol akses login ke sistem</p>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="dt-multilingual table" id="data-pengguna">
+                                    <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Username</th>
+                                        <th>Nama Lengkap</th>
+                                        <th>Status</th>
+                                        <th>Nomor HP</th>
+                                        <th>Dibuat</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+let table; // Declare table variable in global scope
+
+$(document).ready(function () {
+    table = $('#data-pengguna').DataTable({
+        ajax: {
+            url: '/api/v1/users',
+            dataSrc: "data",
+        },
+        columns: [
+            {
+                data: null,
+                title: 'No',
+                render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
+            },
+            { data: 'username', title: 'Username' },
+            {
+                data: 'full_name',
+                title: 'Nama Lengkap',
+                render: (data) => data || '-'
+            },
+            {
+                data: 'status',
+                title: 'Status',
+                render: (data) =>
+                    data === 'active'
+                        ? '<span class="badge bg-success">Aktif</span>'
+                        : '<span class="badge bg-danger">Nonaktif</span>'
+            },
+            {
+                data: 'phone_number',
+                title: 'Nomor HP',
+                render: (data) => data || '-'
+            },
+            {
+                data: 'created_at',
+                title: 'Dibuat',
+                render: (data) => {
+                    if (!data) return '-';
+                    const date = new Date(data);
+                    return date.toLocaleDateString('id-ID', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                }
+            },
+            {
+                data: null,
+                title: 'Aksi',
+                orderable: false,
+                render: (data, type, row, meta) => {
+                    const statusBtn = row.status === 'active'
+                        ? `<button class="btn btn-sm btn-outline-warning me-1 toggle-status-btn" data-id="${row.id}" data-status="inactive" data-username="${row.username}">
+                              <i data-feather="user-x"></i> Nonaktifkan
+                           </button>`
+                        : `<button class="btn btn-sm btn-outline-success me-1 toggle-status-btn" data-id="${row.id}" data-status="active" data-username="${row.username}">
+                              <i data-feather="user-check"></i> Aktifkan
+                           </button>`;
+
+                    return statusBtn;
+                }
+            }
+        ],
+        dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        drawCallback: function(settings) {
+            if (feather) {
+                feather.replace({
+                    width: 14,
+                    height: 14
+                });
+            }
+        },
+        pageLength: 10,
+        responsive: true,
+        retrieve: true
+    });
+
+    // Handle status toggle button click
+    $(document).on('click', '.toggle-status-btn', function() {
+        const userId = $(this).data('id');
+        const newStatus = $(this).data('status');
+        const username = $(this).data('username');
+
+        const action = newStatus === 'active' ? 'mengaktifkan' : 'menonaktifkan';
+        const confirmMessage = `Apakah Anda yakin ingin ${action} pengguna "${username}"?`;
+
+        if (confirm(confirmMessage)) {
+            // Proceed with status change
+            $.ajax({
+                url: `/api/v1/users/${userId}/status`,
+                method: "PUT",
+                data: JSON.stringify({ status: newStatus }),
+                contentType: 'application/json',
+                success: function (response) {
+                    toastr.success(
+                        response.message || "Status pengguna berhasil diperbarui!",
+                        "Success!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                    table.ajax.reload(); // Reload table after successful update
+                },
+                error: function (xhr) {
+                    const res = xhr.responseJSON;
+                    toastr.error(
+                        res?.error || "Terjadi kesalahan saat memperbarui status pengguna.",
+                        "Error!",
+                        {
+                            showMethod: "fadeIn",
+                            hideMethod: "fadeOut",
+                            timeOut: 2000,
+                            rtl: $('html').attr('data-textdirection') === 'rtl'
+                        }
+                    );
+                }
+            });
+        }
+    });
+});
+</script>

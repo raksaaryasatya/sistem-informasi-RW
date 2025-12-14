@@ -1,0 +1,273 @@
+<div class="app-content content ">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-start mb-0">Tambah Warga</h2>
+                        <div class="breadcrumb-wrapper">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item"><a href="/data-warga">Warga</a>
+                                </li>
+                                <li class="breadcrumb-item active">Tambah
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-body">
+            <section id="basic-input">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Form Tambah Warga</h4>
+                            </div>
+                            <div class="card-body">
+                                <form id="add-warga-form" class="form form-horizontal" onsubmit="return false">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6 class="mb-2 text-primary">Data Pribadi</h6>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="nik">NIK</label>
+                                                <input type="text" id="nik" name="nik" class="form-control"
+                                                       placeholder="3275011111110001" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="nama">Nama Lengkap</label>
+                                                <input type="text" id="nama" name="nama" class="form-control"
+                                                       placeholder="Ahmad Sulaiman" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="tempat_lahir">Tempat Lahir</label>
+                                                <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-control"
+                                                       placeholder="Bandung" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="tanggal_lahir">Tanggal Lahir</label>
+                                                <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="form-control" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="jenis_kelamin">Jenis Kelamin</label>
+                                                <select id="jenis_kelamin" name="jenis_kelamin" class="form-select" required>
+                                                    <option value="">Pilih Jenis Kelamin</option>
+                                                    <option value="LAKI_LAKI">Laki-laki</option>
+                                                    <option value="PEREMPUAN">Perempuan</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="agama">Agama</label>
+                                                <select id="agama" name="agama" class="form-select" required>
+                                                    <option value="">Pilih Agama</option>
+                                                    <option value="Islam">Islam</option>
+                                                    <option value="Kristen">Kristen</option>
+                                                    <option value="Katolik">Katolik</option>
+                                                    <option value="Hindu">Hindu</option>
+                                                    <option value="Buddha">Buddha</option>
+                                                    <option value="Konghucu">Konghucu</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <h6 class="mb-2 mt-2 text-primary">Data Pendidikan & Pekerjaan</h6>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="pendidikan">Pendidikan</label>
+                                                <select id="pendidikan" name="pendidikan" class="form-select" required>
+                                                    <option value="">Pilih Pendidikan</option>
+                                                    <option value="TIDAK_SEKOLAH">Tidak Sekolah</option>
+                                                    <option value="SD">SD</option>
+                                                    <option value="SMP">SMP</option>
+                                                    <option value="SMA">SMA</option>
+                                                    <option value="D1">D1</option>
+                                                    <option value="D2">D2</option>
+                                                    <option value="D3">D3</option>
+                                                    <option value="S1">S1</option>
+                                                    <option value="S2">S2</option>
+                                                    <option value="S3">S3</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="pekerjaan">Pekerjaan</label>
+                                                <input type="text" id="pekerjaan" name="pekerjaan" class="form-control"
+                                                       placeholder="Pegawai Negeri" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="status_kawin">Status Kawin</label>
+                                                <select id="status_kawin" name="status_kawin" class="form-select" required>
+                                                    <option value="">Pilih Status</option>
+                                                    <option value="BELUM_KAWIN">Belum Kawin</option>
+                                                    <option value="KAWIN">Kawin</option>
+                                                    <option value="CERAI_HIDUP">Cerai Hidup</option>
+                                                    <option value="CERAI_MATI">Cerai Mati</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="status_warga">Status Warga</label>
+                                                <select id="status_warga" name="status_warga" class="form-select" required>
+                                                    <option value="AKTIF">Aktif</option>
+                                                    <option value="PINDAH">Pindah</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <h6 class="mb-2 mt-2 text-primary">Data Kontak & Alamat</h6>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="no_hp">Nomor HP</label>
+                                                <input type="text" id="no_hp" name="no_hp" class="form-control"
+                                                       placeholder="081234567891" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-6">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="kkId">Kartu Keluarga</label>
+                                                <select id="kkId" name="kkId" class="form-select" required>
+                                                    <option value="">Pilih Kartu Keluarga</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="alamat">Alamat Lengkap</label>
+                                                <textarea id="alamat" name="alamat" class="form-control" rows="3"
+                                                          placeholder="Jl. Mawar No. 5 RT 01 RW 05" required></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 text-center mt-2">
+                                            <a href="/data-warga" class="btn btn-outline-secondary me-1">
+                                                Batal
+                                            </a>
+                                            <button type="submit" class="btn btn-primary">
+                                                Simpan
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+    // Load Kartu Keluarga options
+    $.ajax({
+        url: '/api/v1/kartu-keluarga',
+        method: 'GET',
+        success: function (response) {
+            const kkSelect = $('#kkId');
+            response.data.forEach(function(kk) {
+                kkSelect.append(`<option value="${kk.id}">${kk.no_kk} - ${kk.kepalaKeluarga}</option>`);
+            });
+        },
+        error: function (xhr) {
+            console.error('Failed to load Kartu Keluarga data');
+        }
+    });
+
+    // Handle form submission
+    $("#add-warga-form").on("submit", function (e) {
+        e.preventDefault();
+
+        const formData = {
+            nik: $("#nik").val(),
+            nama: $("#nama").val(),
+            tempat_lahir: $("#tempat_lahir").val(),
+            tanggal_lahir: $("#tanggal_lahir").val(),
+            jenis_kelamin: $("#jenis_kelamin").val(),
+            agama: $("#agama").val(),
+            pendidikan: $("#pendidikan").val(),
+            pekerjaan: $("#pekerjaan").val(),
+            status_kawin: $("#status_kawin").val(),
+            status_warga: $("#status_warga").val(),
+            no_hp: $("#no_hp").val(),
+            kkId: $("#kkId").val(),
+            alamat: $("#alamat").val()
+        };
+
+        $.ajax({
+            url: "/api/v1/data-warga",
+            method: "POST",
+            data: JSON.stringify(formData),
+            contentType: 'application/json',
+            success: function (response) {
+                toastr.success(
+                    response.message || "Data berhasil disimpan!",
+                    "Success!",
+                    {
+                        showMethod: "fadeIn",
+                        hideMethod: "fadeOut",
+                        timeOut: 2000,
+                        rtl: $('html').attr('data-textdirection') === 'rtl'
+                    }
+                );
+                if (response.redirect) {
+                    setTimeout(() => {
+                        window.location.href = response.redirect;
+                    }, 1200);
+                }
+            },
+            error: function (xhr) {
+                const res = xhr.responseJSON;
+                toastr.error(
+                    res?.error || "Terjadi kesalahan saat menyimpan data.",
+                    "Error!",
+                    {
+                        showMethod: "fadeIn",
+                        hideMethod: "fadeOut",
+                        timeOut: 2000,
+                        rtl: $('html').attr('data-textdirection') === 'rtl'
+                    }
+                );
+            },
+        });
+    });
+});
+</script>
