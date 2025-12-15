@@ -8,6 +8,34 @@ const pengajuanSuratRoutes = express.Router();
 const prisma = new PrismaClient()
 const SIGNATURE_PATH = path.resolve("src", "assets", "signature.png");
 
+/**
+ * @swagger
+ * /api/v1/jenis-surat:
+ *   get:
+ *     summary: Ambil semua jenis surat yang tersedia
+ *     tags: [Pengajuan Surat]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil daftar jenis surat
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                       nama_surat:
+ *                         type: string
+ *                       deskripsi:
+ *                         type: string
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.get("/jenis-surat", async (req, res) => {
     try {
         const jenisSurat = await prisma.jenisSurat.findMany({
@@ -23,6 +51,30 @@ pengajuanSuratRoutes.get("/jenis-surat", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/resident-data:
+ *   get:
+ *     summary: Ambil data warga yang sedang login
+ *     tags: [Pengajuan Surat]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data warga
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   description: Data warga lengkap termasuk kartu keluarga
+ *       401:
+ *         description: User tidak terautentikasi
+ *       404:
+ *         description: Data warga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.get("/resident-data", async (req, res) => {
     try {
 
@@ -62,7 +114,50 @@ pengajuanSuratRoutes.get("/resident-data", async (req, res) => {
     }
 });
 
-
+/**
+ * @swagger
+ * /api/v1/pengajuan-surat:
+ *   post:
+ *     summary: Buat pengajuan surat baru
+ *     tags: [Pengajuan Surat]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - jenis_surat_id
+ *             properties:
+ *               jenis_surat_id:
+ *                 type: integer
+ *                 example: 1
+ *                 description: ID jenis surat yang diajukan
+ *               keterangan:
+ *                 type: string
+ *                 example: "Untuk keperluan administrasi"
+ *                 description: Keterangan pengajuan surat
+ *     responses:
+ *       200:
+ *         description: Pengajuan surat berhasil diajukan
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Jenis surat wajib dipilih atau sudah ada pengajuan yang sedang diproses
+ *       401:
+ *         description: User tidak terautentikasi
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.post("/pengajuan-surat", async (req, res) => {
     try {
         const userId = req.session.userId;
@@ -124,6 +219,40 @@ pengajuanSuratRoutes.post("/pengajuan-surat", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/my-pengajuan:
+ *   get:
+ *     summary: Ambil riwayat pengajuan surat user yang sedang login
+ *     tags: [Pengajuan Surat]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil riwayat pengajuan
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                       jenis_surat:
+ *                         type: object
+ *                       status:
+ *                         type: string
+ *                       tanggal_pengajuan:
+ *                         type: string
+ *                       surat_terbit:
+ *                         type: object
+ *       401:
+ *         description: User tidak terautentikasi
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.get("/my-pengajuan", async (req, res) => {
     try {
         const userId = req.session.userId;
@@ -155,6 +284,39 @@ pengajuanSuratRoutes.get("/my-pengajuan", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/verifikasi-pengajuan:
+ *   get:
+ *     summary: Ambil daftar pengajuan surat yang menunggu verifikasi (untuk RW/Admin)
+ *     tags: [Pengajuan Surat]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil daftar pengajuan menunggu verifikasi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                       jenis_surat:
+ *                         type: object
+ *                       pengaju:
+ *                         type: object
+ *                       status:
+ *                         type: string
+ *                         example: "MENUNGGU"
+ *       403:
+ *         description: Akses ditolak (hanya RW/Admin yang dapat mengakses)
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.get("/verifikasi-pengajuan", async (req, res) => {
     try {
         const userRole = req.session.role;
@@ -188,6 +350,58 @@ pengajuanSuratRoutes.get("/verifikasi-pengajuan", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/verifikasi/{id}:
+ *   put:
+ *     summary: Verifikasi pengajuan surat (setujui/tolak) - untuk RW/Admin
+ *     tags: [Pengajuan Surat]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID pengajuan surat
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - action
+ *             properties:
+ *               action:
+ *                 type: string
+ *                 enum: [approve, reject]
+ *                 example: "approve"
+ *                 description: approve untuk menyetujui, reject untuk menolak
+ *               catatan_verifikasi:
+ *                 type: string
+ *                 example: "Pengajuan disetujui"
+ *                 description: Catatan verifikasi (opsional)
+ *     responses:
+ *       200:
+ *         description: Verifikasi berhasil dilakukan
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Action harus 'approve' atau 'reject'
+ *       403:
+ *         description: Akses ditolak (hanya RW/Admin yang dapat melakukan verifikasi)
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.put("/verifikasi/:id", async (req, res) => {
     try {
         const userRole = req.session.role;
@@ -237,6 +451,7 @@ pengajuanSuratRoutes.put("/verifikasi/:id", async (req, res) => {
         res.status(500).json({ error: "Terjadi kesalahan pada server" });
     }
 });
+
 
 async function generateLetterPDF(pengajuan, signerName = "Ketua RW 05") {
     try {
@@ -291,11 +506,11 @@ async function generatePDFContent(filePath, pengajuan, warga, letterNumber, jeni
         const stream = fs.createWriteStream(filePath);
         doc.pipe(stream);
 
-        doc.fontSize(16).font('Helvetica-Bold').text('PEMERINTAH KOTA BANDUNG', { align: 'center' });
-        doc.fontSize(14).text('KECAMATAN BANDUNG KULON', { align: 'center' });
-        doc.fontSize(14).text('KELURAHAN ABC', { align: 'center' });
+        doc.fontSize(16).font('Helvetica-Bold').text('KABUPATEN BANDUNG BARAT', { align: 'center' });
+        doc.fontSize(14).text('KECAMATAN BATUJAJAR', { align: 'center' });
+        doc.fontSize(14).text('DESA SELACAU', { align: 'center' });
         doc.moveDown();
-        doc.fontSize(14).text('RW 05', { align: 'center' });
+        doc.fontSize(14).text('RW 04', { align: 'center' });
         doc.moveDown(2);
 
         doc.fontSize(16).text(jenisSurat.toUpperCase(), { align: 'center' });
@@ -349,7 +564,7 @@ async function generatePDFContent(filePath, pengajuan, warga, letterNumber, jeni
 
 function generateDomicileLetter(doc, warga) {
     doc.fontSize(12).font('Helvetica');
-    doc.text('Yang bertanda tangan di bawah ini, Ketua RW 05, Kecamatan Bandung Kulon, Kelurahan ABC, dengan ini menerangkan bahwa:', { align: 'justify' });
+    doc.text('Yang bertanda tangan di bawah ini, Ketua RW 05, Kecamatan Batujajar, Desa Selacau, Kabupaten Bandung Barat dengan ini menerangkan bahwa:', { align: 'justify' });
     doc.moveDown();
 
     const tableData = [
@@ -369,7 +584,7 @@ function generateDomicileLetter(doc, warga) {
     });
 
     doc.moveDown();
-    doc.text('Benar bahwa yang bersangkutan adalah warga yang berdomisili di RW 05, Kelurahan ABC, Kecamatan Bandung Kulon, Kota Bandung.', { align: 'justify' });
+    doc.text('Benar bahwa yang bersangkutan adalah warga yang berdomisili di RW 05, Kecamatan Batujajar, Desa Selacau, Kabupaten Bandung Barat', { align: 'justify' });
 }
 
 function generateSKCKLetter(doc, warga) {
@@ -447,6 +662,34 @@ async function generateLetterNumber() {
     return `SK-RW05/${sequence}/${currentMonth}/${currentYear}`;
 }
 
+/**
+ * @swagger
+ * /api/v1/download-surat/{id}:
+ *   get:
+ *     summary: Download surat PDF yang sudah disetujui
+ *     tags: [Pengajuan Surat]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID pengajuan surat
+ *     responses:
+ *       200:
+ *         description: File PDF surat berhasil diunduh
+ *         content:
+ *           application/pdf:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       401:
+ *         description: User tidak terautentikasi
+ *       404:
+ *         description: Surat tidak ditemukan atau belum disetujui
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 pengajuanSuratRoutes.get("/download-surat/:id", async (req, res) => {
     try {
         const userId = req.session.userId;
