@@ -6,6 +6,34 @@ import bcrypt from 'bcrypt'
 const userRoutes = express.Router();
 const prisma = new PrismaClient()
 
+/**
+ * @swagger
+ * /api/v1/auth-login:
+ *   post:
+ *     summary: Login user ke sistem
+ *     tags: [Authentication]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - username
+ *               - password
+ *             properties:
+ *               username:
+ *                 type: string
+ *                 example: "admin.01"
+ *               password:
+ *                 type: string
+ *                 example: "admin123"
+ *     responses:
+ *       200:
+ *         description: Login berhasil
+ *       400:
+ *         description: Username atau password salah
+ */
 userRoutes.post("/auth-login", async (req, res) => {
     const { username, password } = req.body;
 
@@ -27,7 +55,7 @@ userRoutes.post("/auth-login", async (req, res) => {
         });
     }
 
-    if (username === user.username && bcrypt.compare(password, user.password)){
+    if (username === user.username && await bcrypt.compare(password, user.password)){
         req.session.user = username;
         req.session.userId = user.id;
         req.session.full_name = user.full_name;
@@ -47,6 +75,40 @@ userRoutes.post("/auth-login", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/users:
+ *   get:
+ *     summary: Ambil semua data user (kecuali ADMIN)
+ *     tags: [Users]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                       username:
+ *                         type: string
+ *                       email:
+ *                         type: string
+ *                       full_name:
+ *                         type: string
+ *                       role:
+ *                         type: string
+ *                       status:
+ *                         type: string
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 userRoutes.get("/users", async (req, res) => {
     try {
         const users = await prisma.user.findMany({
@@ -77,6 +139,27 @@ userRoutes.get("/users", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/users/{id}:
+ *   get:
+ *     summary: Ambil detail user berdasarkan ID
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID user
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data user
+ *       404:
+ *         description: Data pengguna tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 userRoutes.get("/users/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -106,6 +189,42 @@ userRoutes.get("/users/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/users/{id}/status:
+ *   put:
+ *     summary: Update status user (active/inactive)
+ *     tags: [Users]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [active, inactive]
+ *                 example: "active"
+ *     responses:
+ *       200:
+ *         description: Status user berhasil diupdate
+ *       400:
+ *         description: Status tidak valid atau tidak dapat menonaktifkan admin
+ *       404:
+ *         description: Data pengguna tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 userRoutes.put("/users/:id/status", async (req, res) => {
     try {
         const { id } = req.params;
