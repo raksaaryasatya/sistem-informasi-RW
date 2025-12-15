@@ -5,6 +5,36 @@ import { PrismaClient } from "../../generated/prisma/client.js";
 const kkRoutes = express.Router();
 const prisma = new PrismaClient()
 
+/**
+ * @swagger
+ * /api/v1/kartu-keluarga:
+ *   get:
+ *     summary: Ambil semua data kartu keluarga
+ *     tags: [Kartu Keluarga]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data kartu keluarga
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                       no_kk:
+ *                         type: string
+ *                       kepalaKeluarga:
+ *                         type: string
+ *                       alamat:
+ *                         type: string
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 kkRoutes.get("/kartu-keluarga", async (req, res) => {
     try {
         const kk = await prisma.kartuKeluarga.findMany();
@@ -16,6 +46,53 @@ kkRoutes.get("/kartu-keluarga", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/kartu-keluarga:
+ *   post:
+ *     summary: Tambah data kartu keluarga baru
+ *     tags: [Kartu Keluarga]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - no_kk
+ *               - kepalaKeluarga
+ *             properties:
+ *               no_kk:
+ *                 type: string
+ *                 example: "3275011234567890"
+ *                 description: Nomor Kartu Keluarga
+ *               kepalaKeluarga:
+ *                 type: string
+ *                 example: "Ahmad Sulaiman"
+ *                 description: Nama kepala keluarga
+ *               alamat:
+ *                 type: string
+ *                 example: "Jl. Mawar No. 5 RT 01 RW 05"
+ *                 description: Alamat keluarga
+ *     responses:
+ *       200:
+ *         description: Data kartu keluarga berhasil ditambahkan
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 redirect:
+ *                   type: string
+ *       400:
+ *         description: No KK dan Nama Kepala Keluarga wajib diisi
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 kkRoutes.post("/kartu-keluarga", async (req, res) => {
     try {
         const { no_kk, kepalaKeluarga, alamat } = req.body;
@@ -40,6 +117,59 @@ kkRoutes.post("/kartu-keluarga", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/kartu-keluarga/{id}:
+ *   put:
+ *     summary: Update data kartu keluarga
+ *     tags: [Kartu Keluarga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID kartu keluarga
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - no_kk
+ *               - kepalaKeluarga
+ *             properties:
+ *               no_kk:
+ *                 type: string
+ *                 example: "3275011234567890"
+ *               kepalaKeluarga:
+ *                 type: string
+ *                 example: "Ahmad Sulaiman"
+ *               alamat:
+ *                 type: string
+ *                 example: "Jl. Mawar No. 5 RT 01 RW 05"
+ *     responses:
+ *       200:
+ *         description: Data kartu keluarga berhasil diperbarui
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: No KK dan Nama Kepala Keluarga wajib diisi
+ *       404:
+ *         description: Data Kartu Keluarga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 kkRoutes.put("/kartu-keluarga/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -77,6 +207,43 @@ kkRoutes.put("/kartu-keluarga/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/kartu-keluarga/{id}:
+ *   get:
+ *     summary: Ambil detail kartu keluarga berdasarkan ID
+ *     tags: [Kartu Keluarga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID kartu keluarga
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data kartu keluarga
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                     no_kk:
+ *                       type: string
+ *                     kepalaKeluarga:
+ *                       type: string
+ *                     alamat:
+ *                       type: string
+ *       404:
+ *         description: Data Kartu Keluarga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 kkRoutes.get("/kartu-keluarga/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -96,6 +263,38 @@ kkRoutes.get("/kartu-keluarga/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/kartu-keluarga/{id}:
+ *   delete:
+ *     summary: Hapus data kartu keluarga
+ *     tags: [Kartu Keluarga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID kartu keluarga
+ *     responses:
+ *       200:
+ *         description: Data kartu keluarga berhasil dihapus
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *       400:
+ *         description: Tidak dapat menghapus Kartu Keluarga yang masih memiliki anggota keluarga
+ *       404:
+ *         description: Data Kartu Keluarga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 kkRoutes.delete("/kartu-keluarga/:id", async (req, res) => {
     try {
         const { id } = req.params;

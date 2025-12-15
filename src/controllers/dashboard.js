@@ -4,6 +4,51 @@ import { PrismaClient } from "../../generated/prisma/client.js";
 const dashboardRoutes = express.Router();
 const prisma = new PrismaClient();
 
+/**
+ * @swagger
+ * /api/v1/dashboard-stats:
+ *   get:
+ *     summary: Ambil statistik dashboard untuk ADMIN, RW, atau RT
+ *     tags: [Dashboard]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil statistik dashboard
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     totalWarga:
+ *                       type: integer
+ *                       description: Total jumlah warga
+ *                     totalKK:
+ *                       type: integer
+ *                       description: Total jumlah kartu keluarga
+ *                     totalUsers:
+ *                       type: integer
+ *                       description: Total jumlah user (kecuali ADMIN)
+ *                     totalPengajuan:
+ *                       type: integer
+ *                       description: Total pengajuan surat
+ *                     pengajuanByStatus:
+ *                       type: object
+ *                       description: Pengajuan dikelompokkan berdasarkan status
+ *                     pengajuanByJenis:
+ *                       type: array
+ *                       description: Pengajuan dikelompokkan berdasarkan jenis surat
+ *                     latestPengajuan:
+ *                       type: array
+ *                       description: 5 pengajuan terbaru
+ *       403:
+ *         description: Akses ditolak (hanya ADMIN, RW, RT yang dapat mengakses)
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dashboardRoutes.get("/dashboard-stats", async (req, res) => {
     try {
         const role = req.session?.role;

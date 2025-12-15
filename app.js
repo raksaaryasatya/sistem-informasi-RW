@@ -7,6 +7,8 @@ import router from './src/routers/routes.js'
 import { fileURLToPath } from 'url'
 import expressEjsLayouts from 'express-ejs-layouts'
 import {apis} from "./src/routers/api/apis.js";
+import { swaggerSpec, swaggerUi } from './swagger.js'
+
 
 dotenv.config({
     override: true
@@ -39,6 +41,9 @@ app.use(session({
         httpOnly: true
     }
 }))
+
+// Swagger Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(router)
 apis(app)

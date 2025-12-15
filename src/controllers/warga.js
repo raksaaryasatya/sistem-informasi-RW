@@ -6,6 +6,27 @@ import bcrypt from 'bcrypt';
 const dataWargaRoutes = express.Router();
 const prisma = new PrismaClient()
 
+/**
+ * @swagger
+ * /api/v1/data-warga:
+ *   get:
+ *     summary: Ambil semua data warga
+ *     tags: [Warga]
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data warga
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dataWargaRoutes.get("/data-warga", async (req, res) => {
     try {
         const wargas = await prisma.warga.findMany({
@@ -23,6 +44,65 @@ dataWargaRoutes.get("/data-warga", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/data-warga:
+ *   post:
+ *     summary: Tambah data warga baru
+ *     tags: [Warga]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - nik
+ *               - nama
+ *               - kkId
+ *             properties:
+ *               nik:
+ *                 type: string
+ *                 example: "3275011111110001"
+ *               nama:
+ *                 type: string
+ *                 example: "Ahmad Sulaiman"
+ *               tempat_lahir:
+ *                 type: string
+ *                 example: "Bandung"
+ *               tanggal_lahir:
+ *                 type: string
+ *                 format: date
+ *                 example: "1985-03-21"
+ *               jenis_kelamin:
+ *                 type: string
+ *                 enum: [LAKI_LAKI, PEREMPUAN]
+ *               agama:
+ *                 type: string
+ *               pendidikan:
+ *                 type: string
+ *               pekerjaan:
+ *                 type: string
+ *               status_kawin:
+ *                 type: string
+ *                 enum: [BELUM_KAWIN, KAWIN]
+ *               alamat:
+ *                 type: string
+ *               no_hp:
+ *                 type: string
+ *               kkId:
+ *                 type: integer
+ *               status_warga:
+ *                 type: string
+ *                 enum: [AKTIF, PINDAH, MENINGGAL]
+ *     responses:
+ *       200:
+ *         description: Data warga berhasil ditambahkan
+ *       400:
+ *         description: NIK, Nama, atau Kartu Keluarga tidak valid
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dataWargaRoutes.post("/data-warga", async (req, res) => {
     try {
         const {
@@ -118,6 +198,27 @@ dataWargaRoutes.post("/data-warga", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/data-warga/{id}:
+ *   get:
+ *     summary: Ambil detail warga berdasarkan ID
+ *     tags: [Warga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID warga
+ *     responses:
+ *       200:
+ *         description: Berhasil mengambil data warga
+ *       404:
+ *         description: Data Warga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dataWargaRoutes.get("/data-warga/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -140,6 +241,46 @@ dataWargaRoutes.get("/data-warga/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/data-warga/{id}:
+ *   put:
+ *     summary: Update data warga
+ *     tags: [Warga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID warga
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - nik
+ *               - nama
+ *               - kkId
+ *             properties:
+ *               nik:
+ *                 type: string
+ *               nama:
+ *                 type: string
+ *               kkId:
+ *                 type: integer
+ *     responses:
+ *       200:
+ *         description: Data warga berhasil diperbarui
+ *       400:
+ *         description: Data tidak valid
+ *       404:
+ *         description: Data Warga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dataWargaRoutes.put("/data-warga/:id", async (req, res) => {
     try {
         const { id } = req.params;
@@ -214,6 +355,27 @@ dataWargaRoutes.put("/data-warga/:id", async (req, res) => {
     }
 });
 
+/**
+ * @swagger
+ * /api/v1/data-warga/{id}:
+ *   delete:
+ *     summary: Hapus data warga
+ *     tags: [Warga]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID warga
+ *     responses:
+ *       200:
+ *         description: Data warga berhasil dihapus
+ *       404:
+ *         description: Data Warga tidak ditemukan
+ *       500:
+ *         description: Terjadi kesalahan pada server
+ */
 dataWargaRoutes.delete("/data-warga/:id", async (req, res) => {
     try {
         const { id } = req.params;
