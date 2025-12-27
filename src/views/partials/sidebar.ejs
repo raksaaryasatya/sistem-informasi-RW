@@ -5,7 +5,7 @@
   <div class="navbar-header">
     <ul class="nav navbar-nav flex-row">
       <li class="nav-item me-auto">
-        <a class="navbar-brand" href="/dashboard">
+        <a class="navbar-brand" href="/dashboard">  
           <span class="brand-logo">
             <img
               src="/images/logo/rw-selacau.jpeg"
@@ -100,9 +100,8 @@
           ></a
         >
       </li>
-      <% } %> <% if (session && session.role === 'ADMIN' || session.role ===
-      'RW') { %>
-      <!-- Menu for RW/Admin -->
+      <% } %> <% if (session && (session.role === 'ADMIN' || session.role === 'RW' || session.role === 'RT')) { %>
+      <!-- Menu for RT/RW/Admin -->
       <li class="nav-item">
         <a class="d-flex align-items-center" href="/verifikasi-surat"
           ><i data-feather="check-circle"></i

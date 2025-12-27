@@ -94,6 +94,25 @@
 </div>
 <script>
     $(document).ready(function () {
+        // Toggle password visibility
+        $('.form-password-toggle .input-group-text').on('click', function () {
+            const passwordInput = $(this).siblings('input');
+            const icon = $(this).find('i, svg');
+            
+            if (passwordInput.attr('type') === 'password') {
+                passwordInput.attr('type', 'text');
+                icon.replaceWith('<i data-feather="eye-off"></i>');
+            } else {
+                passwordInput.attr('type', 'password');
+                icon.replaceWith('<i data-feather="eye"></i>');
+            }
+            
+            // Re-render feather icons
+            if (feather) {
+                feather.replace();
+            }
+        });
+
         $('#login-form').on('submit', function (e) {
             e.preventDefault();
 
@@ -112,7 +131,7 @@
                         $('#alert-msg').html(`
                          <div class="demo-spacing-0">
                           <div class="alert alert-success" role="alert">
-                                            <h4 class="alert-heading">Gagal</h4>
+                                            <h4 class="alert-heading">Berhasil</h4>
                                             <div class="alert-body d-flex align-items-center">
                                                 ${response.message}
                                             </div>

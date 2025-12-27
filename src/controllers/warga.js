@@ -29,7 +29,25 @@ const prisma = new PrismaClient()
  */
 dataWargaRoutes.get("/data-warga", async (req, res) => {
     try {
+        const userRole = req.session.role;
+        const userId = req.session.userId;
+        
+        let whereCondition = {};
+        
+        // RT hanya bisa lihat warga dari KK miliknya
+        if (userRole === "RT") {
+            // Cari semua KK yang rtId = userId
+            const kkList = await prisma.kartuKeluarga.findMany({
+                where: { rtId: userId },
+                select: { id: true }
+            });
+            const kkIds = kkList.map(kk => kk.id);
+            whereCondition.kkId = { in: kkIds };
+        }
+        // Admin dan RW bisa lihat semua
+        
         const wargas = await prisma.warga.findMany({
+            where: whereCondition,
             include: {
                 kartuKeluarga: true,
             },
@@ -40,6 +58,7 @@ dataWargaRoutes.get("/data-warga", async (req, res) => {
 
         res.status(200).send({ data: wargas});
     } catch (error) {
+        console.error("Get warga error:", error);
         res.status(500).send({ error: "Terjadi kesalahan pada server." });
     }
 });
@@ -105,6 +124,9 @@ dataWargaRoutes.get("/data-warga", async (req, res) => {
  */
 dataWargaRoutes.post("/data-warga", async (req, res) => {
     try {
+        const userRole = req.session.role;
+        const userId = req.session.userId;
+        
         const {
             nik,
             nama,
@@ -131,6 +153,39 @@ dataWargaRoutes.post("/data-warga", async (req, res) => {
 
         if (!kartuKeluarga) {
             return res.status(400).json({ error: "Kartu Keluarga tidak ditemukan" });
+        }
+
+        // Extract RT dari alamat dan update rtId di KK jika perlu
+        let rtIdToAssign = kartuKeluarga.rtId;
+        
+        if (userRole === "RT") {
+            // RT: assign rtId ke userId sendiri
+            rtIdToAssign = userId;
+        } else if (userRole === "ADMIN" || userRole === "RW") {
+            // Admin/RW: extract RT dari alamat dan cari user RT
+            const rtMatch = alamat.match(/RT\s*0?(\d{1,2})(?:\s|$)/i);
+            if (rtMatch) {
+                const rtNumber = rtMatch[1].padStart(2, '0');
+                const rtUsername = `rt.${rtNumber}`;
+                console.log(`[DEBUG Warga POST] Looking for RT: ${rtUsername}`);
+                
+                const rtUser = await prisma.user.findUnique({
+                    where: { username: rtUsername }
+                });
+                
+                if (rtUser && rtUser.role === "RT") {
+                    rtIdToAssign = rtUser.id;
+                    console.log(`[DEBUG Warga POST] Assigned rtId: ${rtIdToAssign}`);
+                }
+            }
+        }
+        
+        // Update rtId di KK jika belum ada atau berbeda
+        if (rtIdToAssign && kartuKeluarga.rtId !== rtIdToAssign) {
+            await prisma.kartuKeluarga.update({
+                where: { id: parseInt(kkId) },
+                data: { rtId: rtIdToAssign }
+            });
         }
 
         const newWarga = await prisma.warga.create({
@@ -283,6 +338,8 @@ dataWargaRoutes.get("/data-warga/:id", async (req, res) => {
  */
 dataWargaRoutes.put("/data-warga/:id", async (req, res) => {
     try {
+        const userRole = req.session.role;
+        const userId = req.session.userId;
         const { id } = req.params;
         const {
             nik,
@@ -320,6 +377,28 @@ dataWargaRoutes.put("/data-warga/:id", async (req, res) => {
 
         if (!kartuKeluarga) {
             return res.status(400).json({ error: "Kartu Keluarga tidak ditemukan" });
+        }
+
+        // Extract RT dari alamat dan update rtId di KK jika perlu (untuk Admin/RW)
+        if (userRole === "ADMIN" || userRole === "RW") {
+            const rtMatch = alamat.match(/RT\s*0?(\d{1,2})(?:\s|$)/i);
+            if (rtMatch) {
+                const rtNumber = rtMatch[1].padStart(2, '0');
+                const rtUsername = `rt.${rtNumber}`;
+                console.log(`[DEBUG Warga PUT] Looking for RT: ${rtUsername}`);
+                
+                const rtUser = await prisma.user.findUnique({
+                    where: { username: rtUsername }
+                });
+                
+                if (rtUser && rtUser.role === "RT" && kartuKeluarga.rtId !== rtUser.id) {
+                    await prisma.kartuKeluarga.update({
+                        where: { id: parseInt(kkId) },
+                        data: { rtId: rtUser.id }
+                    });
+                    console.log(`[DEBUG Warga PUT] Updated rtId to: ${rtUser.id}`);
+                }
+            }
         }
 
         const updatedWarga = await prisma.warga.update({

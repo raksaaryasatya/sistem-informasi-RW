@@ -170,11 +170,44 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-12">
+                                        <div class="col-12 col-md-6">
                                             <div class="mb-1">
-                                                <label class="form-label" for="alamat">Alamat Lengkap</label>
-                                                <textarea id="alamat" name="alamat" class="form-control" rows="3"
-                                                          placeholder="Jl. Mawar No. 5 RT 01 RW 05" required></textarea>
+                                                <label class="form-label" for="alamat_jalan">Alamat (Jalan)</label>
+                                                <input type="text" id="alamat_jalan" name="alamat_jalan" class="form-control"
+                                                       placeholder="Jl. Dakota No.8" required />
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-3">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="rt">RT</label>
+                                                <% if (session.role === 'ADMIN' || session.role === 'RW') { %>
+                                                <!-- Admin/RW bisa pilih RT -->
+                                                <select id="rt" name="rt" class="form-select" required>
+                                                    <option value="">Pilih RT</option>
+                                                    <option value="01">RT 01 - Tedy</option>
+                                                    <option value="02">RT 02 - Deni Alamsyah</option>
+                                                    <option value="03">RT 03 - Iin Solihin</option>
+                                                </select>
+                                                <% } else if (session.role === 'RT') { %>
+                                                <!-- RT tidak bisa ubah RT warga -->
+                                                <input type="text" id="rt" name="rt" class="form-control" readonly />
+                                                <% } else { %>
+                                                <select id="rt" name="rt" class="form-select" required>
+                                                    <option value="">Pilih RT</option>
+                                                    <option value="01">RT 01 - Tedy</option>
+                                                    <option value="02">RT 02 - Deni Alamsyah</option>
+                                                    <option value="03">RT 03 - Iin Solihin</option>
+                                                </select>
+                                                <% } %>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-3">
+                                            <div class="mb-1">
+                                                <label class="form-label" for="rw">RW</label>
+                                                <input type="text" id="rw" name="rw" class="form-control"
+                                                       value="04" readonly />
                                             </div>
                                         </div>
 
@@ -220,6 +253,30 @@ $(document).ready(function () {
         }
     });
 
+    // Function to parse alamat into jalan, rt, rw
+    function parseAlamat(alamat) {
+        if (!alamat) return { jalan: '', rt: '', rw: '04' };
+        
+        // Try to match pattern: "Jl. xxx RT 01 RW 04"
+        const rtMatch = alamat.match(/RT\s*(\d{1,2})/i);
+        const rwMatch = alamat.match(/RW\s*(\d{1,2})/i);
+        
+        let jalan = alamat;
+        let rt = '';
+        let rw = '04';
+        
+        if (rtMatch) {
+            rt = rtMatch[1].padStart(2, '0');
+            jalan = jalan.replace(/\s*RT\s*\d{1,2}/i, '').trim();
+        }
+        if (rwMatch) {
+            rw = rwMatch[1].padStart(2, '0');
+            jalan = jalan.replace(/\s*RW\s*\d{1,2}/i, '').trim();
+        }
+        
+        return { jalan, rt, rw };
+    }
+
     // Function to load warga data
     function loadWargaData() {
         $.ajax({
@@ -249,7 +306,12 @@ $(document).ready(function () {
                 $('#status_warga').val(data.status_warga);
                 $('#no_hp').val(data.no_hp);
                 $('#kkId').val(data.kkId);
-                $('#alamat').val(data.alamat);
+                
+                // Parse alamat into components
+                const alamatParsed = parseAlamat(data.alamat);
+                $('#alamat_jalan').val(alamatParsed.jalan);
+                $('#rt').val(alamatParsed.rt);
+                $('#rw').val(alamatParsed.rw || '004');
             },
             error: function (xhr) {
                 const res = xhr.responseJSON;
@@ -271,6 +333,12 @@ $(document).ready(function () {
     $("#edit-warga-form").on("submit", function (e) {
         e.preventDefault();
 
+        // Gabungkan alamat dengan RT dan RW
+        const alamatJalan = $("#alamat_jalan").val();
+        const rt = $("#rt").val();
+        const rw = $("#rw").val();
+        const alamatLengkap = `${alamatJalan} RT ${rt} RW ${rw}`;
+
         const wargaId = $("#warga_id").val();
         const formData = {
             nik: $("#nik").val(),
@@ -285,7 +353,7 @@ $(document).ready(function () {
             status_warga: $("#status_warga").val(),
             no_hp: $("#no_hp").val(),
             kkId: $("#kkId").val(),
-            alamat: $("#alamat").val()
+            alamat: alamatLengkap
         };
 
         $.ajax({

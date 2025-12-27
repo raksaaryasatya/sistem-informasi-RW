@@ -66,7 +66,7 @@ router.get("/riwayat-surat", requireLogin, (req, res) => {
 });
 
 router.get("/verifikasi-surat", requireLogin, (req, res) => {
-    if (req.session.role === "ADMIN" || req.session.role === "RW") {
+    if (req.session.role === "ADMIN" || req.session.role === "RW" || req.session.role === "RT") {
         return res.render("pages/verifikasi-surat", { title: 'Verifikasi Surat', error: null, layout: "layouts/main", session: req.session })
     }
     res.redirect("/dashboard");

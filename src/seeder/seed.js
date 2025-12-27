@@ -21,20 +21,38 @@ async function main() {
                 status: "active",
             },
             {
-                username: "rw.001",
+                username: "rw.04",
                 password: hashedPassword,
-                email: "rw01@rw.id",
-                full_name: "Ketua RW",
+                email: "rw04@rw.id",
+                full_name: "Romi Ahmad",
                 phone_number: "081298765432",
                 role: "RW",
                 status: "active",
             },
             {
-                username: "rt.001",
+                username: "rt.01",
                 password: hashedPassword,
                 email: "rt01@rw.id",
-                full_name: "Ketua RT 01",
-                phone_number: "081298765432",
+                full_name: "Tedy",
+                phone_number: "081298765001",
+                role: "RT",
+                status: "active",
+            },
+            {
+                username: "rt.02",
+                password: hashedPassword,
+                email: "rt02@rw.id",
+                full_name: "Deni Alamsyah",
+                phone_number: "081298765002",
+                role: "RT",
+                status: "active",
+            },
+            {
+                username: "rt.03",
+                password: hashedPassword,
+                email: "rt03@rw.id",
+                full_name: "Iin Solihin",
+                phone_number: "081298765003",
                 role: "RT",
                 status: "active",
             },
@@ -42,13 +60,15 @@ async function main() {
         skipDuplicates: true,
     });
 
-    const dataRt = await prisma.user.findUnique({ where: { username: "rt.001" }, select: { id: true, full_name: true } });
+    const dataRt1 = await prisma.user.findUnique({ where: { username: "rt.01" }, select: { id: true, full_name: true } });
+    const dataRt2 = await prisma.user.findUnique({ where: { username: "rt.02" }, select: { id: true, full_name: true } });
+    
     const kk1 = await prisma.kartuKeluarga.create({
         data: {
             no_kk: "3275011234567890",
             kepalaKeluarga: "Ahmad Sulaiman",
-            alamat: "Jl. Mawar No. 5 RT 01 RW 05",
-            rtId: dataRt.id
+            alamat: "Jl. Mawar No. 5 RT 01 RW 04",
+            rtId: dataRt1.id
         },
     });
 
@@ -56,8 +76,8 @@ async function main() {
         data: {
             no_kk: "3275010987654321",
             kepalaKeluarga: "Siti Aminah",
-            alamat: "Jl. Melati No. 10 RT 02 RW 05",
-            rtId: dataRt.id
+            alamat: "Jl. Melati No. 10 RT 02 RW 04",
+            rtId: dataRt2.id
         },
     });
 
@@ -73,10 +93,10 @@ async function main() {
                 pendidikan: "S1",
                 pekerjaan: "Pegawai Negeri",
                 status_kawin: "KAWIN",
-                alamat: "Jl. Mawar No. 5 RT 01 RW 05",
+                alamat: "Jl. Mawar No. 5 RT 01 RW 04",
                 no_hp: "081234567891",
                 kkId: kk1.id,
-                createdBy: dataRt.full_name
+                createdBy: dataRt1.full_name
             },
             {
                 nik: "3275011111110002",
@@ -88,10 +108,10 @@ async function main() {
                 pendidikan: "SMA",
                 pekerjaan: "Ibu Rumah Tangga",
                 status_kawin: "KAWIN",
-                alamat: "Jl. Melati No. 10 RT 02 RW 05",
+                alamat: "Jl. Melati No. 10 RT 02 RW 04",
                 no_hp: "081234567892",
                 kkId: kk2.id,
-                createdBy: dataRt.full_name
+                createdBy: dataRt2.full_name
             },
             {
                 nik: "3275011111110003",
@@ -103,43 +123,10 @@ async function main() {
                 pendidikan: "S1",
                 pekerjaan: "Mahasiswa",
                 status_kawin: "BELUM_KAWIN",
-                alamat: "Jl. Melati No. 10 RT 02 RW 05",
+                alamat: "Jl. Melati No. 10 RT 02 RW 04",
                 no_hp: "081234567893",
                 kkId: kk2.id,
-                createdBy: dataRt.full_name
-            },
-        ],
-        skipDuplicates: true,
-    });
-
-    await prisma.user.createMany({
-        data: [
-            {
-                username: "admin.01",
-                password: hashedPasswordAdmin,
-                email: "admin@rw.id",
-                full_name: "Admin",
-                phone_number: "081234567890",
-                role: "ADMIN",
-                status: "active",
-            },
-            {
-                username: "rw.001",
-                password: hashedPassword,
-                email: "rw01@rw.id",
-                full_name: "Ketua RW",
-                phone_number: "081298765432",
-                role: "RW",
-                status: "active",
-            },
-            {
-                username: "rt.001",
-                password: hashedPassword,
-                email: "rt01@rw.id",
-                full_name: "Ketua RT 01",
-                phone_number: "081298765432",
-                role: "RT",
-                status: "active",
+                createdBy: dataRt2.full_name
             },
         ],
         skipDuplicates: true,

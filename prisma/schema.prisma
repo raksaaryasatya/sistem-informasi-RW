@@ -23,8 +23,9 @@ model User {
   phone_number  String?
   role          Role @default(WARGA)
   status        String    @default("active")
-  pengajuan_surat   PengajuanSurat[] @relation("PengajuSurat")
-  verifikasi_surat  PengajuanSurat[] @relation("VerifikatorSurat")
+  pengajuan_surat      PengajuanSurat[] @relation("PengajuSurat")
+  verifikasi_surat     PengajuanSurat[] @relation("VerifikatorSurat")
+  rt_verifikasi_surat  PengajuanSurat[] @relation("RTVerifikatorSurat")
   created_at    DateTime  @default(now())
   updated_at    DateTime?  @updatedAt
 
@@ -86,8 +87,13 @@ model PengajuanSurat {
   tanggal_verifikasi DateTime?
   verifikator_id     Int?
   catatan_verifikasi String?
+  // RT verification fields
+  rt_verifikator_id     Int?
+  rt_tanggal_verifikasi DateTime?
+  rt_catatan_verifikasi String?
   pengaju      User       @relation("PengajuSurat", fields: [user_id], references: [id])
   verifikator  User?      @relation("VerifikatorSurat", fields: [verifikator_id], references: [id])
+  rt_verifikator User?    @relation("RTVerifikatorSurat", fields: [rt_verifikator_id], references: [id])
   jenis_surat  JenisSurat @relation(fields: [jenis_surat_id], references: [id])
   surat_terbit SuratTerbit?
   created_at DateTime @default(now())
@@ -100,6 +106,10 @@ model SuratTerbit {
   nomor_surat      String
   tanggal_terbit   DateTime  @default(now())
   file_surat       String?
+  // RT signature
+  ditandatangani_oleh_rt String?
+  jabatan_rt            String?
+  // RW signature
   ditandatangani_oleh String
   jabatan          String?
   created_at       DateTime  @default(now())
